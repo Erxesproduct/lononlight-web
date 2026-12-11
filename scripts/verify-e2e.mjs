@@ -225,8 +225,24 @@ async function main() {
     if (desktopMetrics.overflow > 2 || desktopMetrics.brokenImgCount > 0) {
       throw new Error(`Desktop layout/image failure: ${JSON.stringify(desktopMetrics)}`);
     }
+
+    // Verify floating header sticks to viewport top on scroll (desktop)
+    const desktopScrollHeader = await cdp.evalJs(`(async () => {
+      window.scrollTo(0, 1400);
+      await new Promise((r) => setTimeout(r, 250));
+      const wrap = document.querySelector(".lo-header-wrap")?.getBoundingClientRect();
+      const shell = document.querySelector(".lo-header-shell");
+      return {
+        scrollY: Math.round(window.scrollY),
+        headerTop: wrap ? Math.round(wrap.top) : -999,
+        scrolledAttr: shell?.getAttribute("data-scrolled"),
+      };
+    })()`);
+    if (desktopScrollHeader.scrollY < 800 || desktopScrollHeader.headerTop < -2 || desktopScrollHeader.headerTop > 20 || desktopScrollHeader.scrolledAttr !== "true") {
+      throw new Error(`Sticky header failed on desktop scroll: ${JSON.stringify(desktopScrollHeader)}`);
+    }
     console.log(
-      `[OK] Desktop 1240px verified: brand->nav gap ${desktopMetrics.brandToNavGap}px, nav->actions gap ${desktopMetrics.navToActionsGap}px, overflow ${desktopMetrics.overflow}px, broken images 0.`
+      `[OK] Desktop 1240px verified: brand->nav gap ${desktopMetrics.brandToNavGap}px, nav->actions gap ${desktopMetrics.navToActionsGap}px, sticky header top=${desktopScrollHeader.headerTop}px at scrollY=${desktopScrollHeader.scrollY}px, overflow 0px, broken images 0.`
     );
 
     // 4. Mobile 360px & 375px layout, zero overflow, AND zero clipped buttons inside product cards on / and /products
@@ -270,6 +286,22 @@ async function main() {
       }
     }
     console.log(`[OK] Mobile 360px & 375px (/ and /products) verified: overflow 0px, clipped card elements 0, broken images 0.`);
+
+    // Verify sticky header follows scroll on mobile 375px as well
+    await cdp.navigate(`${BASE_URL}/`);
+    const mobileScrollHeader = await cdp.evalJs(`(async () => {
+      window.scrollTo(0, 1100);
+      await new Promise((r) => setTimeout(r, 250));
+      const wrap = document.querySelector(".lo-header-wrap")?.getBoundingClientRect();
+      return {
+        scrollY: Math.round(window.scrollY),
+        headerTop: wrap ? Math.round(wrap.top) : -999,
+      };
+    })()`);
+    if (mobileScrollHeader.scrollY < 600 || mobileScrollHeader.headerTop < -2 || mobileScrollHeader.headerTop > 20) {
+      throw new Error(`Sticky header failed on mobile scroll: ${JSON.stringify(mobileScrollHeader)}`);
+    }
+    console.log(`[OK] Mobile 375px sticky header verified: headerTop=${mobileScrollHeader.headerTop}px at scrollY=${mobileScrollHeader.scrollY}px.`);
 
     // Reset to desktop for menu switching & E2E checkout test
     await cdp.send("Emulation.setDeviceMetricsOverride", {

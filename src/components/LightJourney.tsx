@@ -138,7 +138,7 @@ export function LightJourney({
       <div
         style={{
           position: "sticky",
-          top: 66,
+          top: 70,
           zIndex: 30,
           background: "rgba(18, 14, 11, 0.86)",
           backdropFilter: "blur(14px)",

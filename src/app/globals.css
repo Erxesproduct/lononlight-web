@@ -45,7 +45,7 @@ body {
   color: var(--ink-dark);
   font-family: var(--font-manrope), "Manrope", system-ui, -apple-system, sans-serif;
   line-height: 1.58;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 a {
