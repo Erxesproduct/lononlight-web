@@ -150,19 +150,15 @@ export function ProductCard({ product, surface = "light" }: ProductCardProps) {
         </Link>
 
         <div
+          className="lo-card-footer"
           style={{
             marginTop: "auto",
             paddingTop: 12,
             borderTop: isDark ? "1px solid var(--border-dark)" : "1px solid var(--border-light)",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: 8,
           }}
         >
           <div style={{ fontVariantNumeric: "tabular-nums", minWidth: 0 }}>
-            <div style={{ fontSize: 15.5, fontWeight: 800, color: isDark ? "var(--champagne-light)" : "var(--ink-dark)", lineHeight: 1.1 }}>
+            <div className="lo-card-price" style={{ fontWeight: 800, color: isDark ? "var(--champagne-light)" : "var(--ink-dark)", lineHeight: 1.15 }}>
               {formatMnt(product.price)}
             </div>
             {product.compareAtPrice && (
@@ -174,6 +170,7 @@ export function ProductCard({ product, surface = "light" }: ProductCardProps) {
 
           <button
             type="button"
+            className="lo-card-add-btn"
             disabled={!product.inStock}
             onClick={(e) => {
               e.preventDefault();
@@ -181,12 +178,6 @@ export function ProductCard({ product, surface = "light" }: ProductCardProps) {
               if (product.inStock) addToCart(product, 1, firstAvail);
             }}
             style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 5,
-              padding: "7px 11px",
-              borderRadius: 999,
-              border: "none",
               background: product.inStock
                 ? isDark
                   ? "var(--champagne)"
@@ -197,10 +188,7 @@ export function ProductCard({ product, surface = "light" }: ProductCardProps) {
                   ? "var(--espresso-deep)"
                   : "var(--ivory)"
                 : "#ffffff",
-              fontSize: 11.5,
-              fontWeight: 700,
               cursor: product.inStock ? "pointer" : "not-allowed",
-              whiteSpace: "nowrap",
             }}
           >
             <ShoppingBag size={12} />

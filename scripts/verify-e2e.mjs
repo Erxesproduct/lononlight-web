@@ -229,26 +229,47 @@ async function main() {
       `[OK] Desktop 1240px verified: brand->nav gap ${desktopMetrics.brandToNavGap}px, nav->actions gap ${desktopMetrics.navToActionsGap}px, overflow ${desktopMetrics.overflow}px, broken images 0.`
     );
 
-    // 4. Mobile 375px layout & zero horizontal overflow check
-    await cdp.send("Emulation.setDeviceMetricsOverride", {
-      width: 375,
-      height: 812,
-      deviceScaleFactor: 2,
-      mobile: true,
-    });
-    await cdp.navigate(`${BASE_URL}/`);
-    const mobileMetrics = await cdp.evalJs(`(() => {
-      const imgs = Array.from(document.querySelectorAll("img"));
-      const brokenImgs = imgs.filter((img) => img.complete && img.naturalWidth === 0).length;
-      return {
-        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        brokenImgs,
-      };
-    })()`);
-    if (mobileMetrics.overflow > 2 || mobileMetrics.brokenImgs > 0) {
-      throw new Error(`Mobile 375px failure: ${JSON.stringify(mobileMetrics)}`);
+    // 4. Mobile 360px & 375px layout, zero overflow, AND zero clipped buttons inside product cards on / and /products
+    for (const mobileWidth of [360, 375]) {
+      await cdp.send("Emulation.setDeviceMetricsOverride", {
+        width: mobileWidth,
+        height: 812,
+        deviceScaleFactor: 2,
+        mobile: true,
+      });
+      for (const checkPath of ["/", "/products"]) {
+        await cdp.navigate(`${BASE_URL}${checkPath}`);
+        const mobileMetrics = await cdp.evalJs(`(() => {
+          const imgs = Array.from(document.querySelectorAll("img"));
+          const brokenImgs = imgs.filter((img) => img.complete && img.naturalWidth === 0).length;
+          const clippedCards = [];
+          document.querySelectorAll(".lo-product-card").forEach((card) => {
+            const cr = card.getBoundingClientRect();
+            if (cr.width === 0) return;
+            card.querySelectorAll("button, .lo-card-price, a").forEach((el) => {
+              const er = el.getBoundingClientRect();
+              if (er.width > 0 && (er.right > cr.right + 1 || er.left < cr.left - 1)) {
+                clippedCards.push({
+                  text: (el.textContent || "").trim().slice(0, 30),
+                  elRight: Math.round(er.right),
+                  cardRight: Math.round(cr.right),
+                });
+              }
+            });
+          });
+          return {
+            overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            brokenImgs,
+            clippedCount: clippedCards.length,
+            clippedSample: clippedCards.slice(0, 3),
+          };
+        })()`);
+        if (mobileMetrics.overflow > 2 || mobileMetrics.brokenImgs > 0 || mobileMetrics.clippedCount > 0) {
+          throw new Error(`Mobile ${mobileWidth}px on ${checkPath} failed: ${JSON.stringify(mobileMetrics)}`);
+        }
+      }
     }
-    console.log(`[OK] Mobile 375px verified: overflow ${mobileMetrics.overflow}px, broken images 0.`);
+    console.log(`[OK] Mobile 360px & 375px (/ and /products) verified: overflow 0px, clipped card elements 0, broken images 0.`);
 
     // Reset to desktop for menu switching & E2E checkout test
     await cdp.send("Emulation.setDeviceMetricsOverride", {

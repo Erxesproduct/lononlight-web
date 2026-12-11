@@ -715,6 +715,33 @@ img {
   flex-direction: column;
   flex: 1;
   gap: 8px;
+  min-width: 0;
+}
+
+.lo-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lo-card-price {
+  font-size: 16px;
+}
+
+.lo-card-add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7.5px 12px;
+  border-radius: 999px;
+  border: none;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .lo-pill {
@@ -916,12 +943,29 @@ img {
   .lo-card-dark {
     padding: 16px;
   }
+  .lo-product-media {
+    padding: 10px;
+  }
   .lo-card-body {
-    padding: 12px 12px 14px;
+    padding: 11px 11px 13px;
+    gap: 6px;
+  }
+  .lo-card-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .lo-card-price {
+    font-size: 14.5px;
+  }
+  .lo-card-add-btn {
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 12px;
   }
   .lo-grid-4,
   .lo-grid-3 {
-    gap: 12px;
+    gap: 10px;
   }
 }
 
