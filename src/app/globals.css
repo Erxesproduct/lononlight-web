@@ -428,9 +428,11 @@ img {
   position: relative;
   margin-top: -68px;
   min-height: 92vh;
-  padding: 132px 0 74px;
+  padding: 132px 0 42px;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 36px;
   background: var(--espresso-deep);
   color: var(--ivory);
   overflow: hidden;
@@ -529,11 +531,9 @@ img {
 }
 
 .lo-scroll-cue {
-  position: absolute;
-  left: 50%;
-  bottom: 24px;
-  transform: translateX(-50%);
+  position: relative;
   z-index: 4;
+  margin: 12px auto 0;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -925,8 +925,9 @@ img {
   .lo-hero {
     margin-top: -56px;
     min-height: 78vh;
-    padding: 100px 0 64px;
-    align-items: flex-end;
+    padding: 96px 0 36px;
+    justify-content: flex-end;
+    gap: 28px;
   }
   .lo-hero-scrim {
     background: linear-gradient(
